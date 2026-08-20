@@ -1,0 +1,50 @@
+# 一次スクリーニング条件
+# 「全部通過」ではなく min_pass_conditions 個以上を満たす銘柄を候補として残す設計。
+# 条件を厳しくしすぎると人気化済みの銘柄しか残らないため、緩めに設定してある。
+
+universe:
+  include_reits: true          # J-REIT (投資法人) をユニバースに含める
+  exclude_market_codes: []     # 除外したいMktコードがあれば指定 (例: "0104" マザーズ等)
+
+market_cap:
+  min_yen: 30_000_000_000      # 300億円
+  max_yen: 300_000_000_000     # 3,000億円
+
+profitability:
+  op_growth_yoy_min: 0.10          # 直近本決算 営業利益 前期比 +10%以上
+  forecast_must_be_growth: true    # 会社通期予想も増益であること
+  op_margin_min: 0.05              # 営業利益率 5%以上 (業種により screening.py 内で緩和)
+  # 業種別に営業利益率の下限を緩和する33業種コード (例: 銀行・不動産など利益率の考え方が違う業種)
+  op_margin_min_overrides:
+    "7050": 0.0    # 銀行業
+    "7150": 0.0    # 保険業
+    "8050": 0.03   # 不動産業 (REIT含む)
+
+balance_sheet:
+  equity_ratio_min: 0.40           # 自己資本比率 40%以上
+  equity_ratio_min_overrides:      # 業種により自己資本比率の考え方が異なる場合の緩和
+    "7050": 0.0     # 銀行業
+    "7100": 0.0     # 証券・商品先物取引業
+    "7150": 0.0     # 保険業
+    "8050": 0.20    # 不動産業・REIT (借入前提のビジネスモデルのため緩和)
+  cfo_positive_years: 3             # 営業CFが直近何期プラスか
+
+valuation:
+  per_vs_sector_median: true        # PERが同業種(33業種)の中央値以下
+
+liquidity:
+  avg_volume_window_days: 20
+  avg_volume_min_shares: 30_000     # 直近20日平均出来高がこれ以上
+
+scoring:
+  # 上記条件のうち何個を満たせば候補として残すか (厳しくしすぎない運用)
+  min_pass_conditions: 3
+  conditions:
+    - market_cap
+    - op_growth
+    - forecast_growth
+    - op_margin
+    - equity_ratio
+    - cfo_positive
+    - per_below_sector_median
+    - volume

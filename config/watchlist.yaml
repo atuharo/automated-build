@@ -1,0 +1,9 @@
+# 決算発表日カレンダー通知(scripts/run_earnings_calendar.py)や
+# check_company.py の対象を明示的に指定したい場合はここにコードを追加する。
+# 空の場合、run_earnings_calendar.py は全上場銘柄(REIT含む)を対象にする。
+#
+# コードは5桁 (例: トヨタ自動車 "72030") でも4桁 (例: "7203") でも可。
+codes: []
+
+# 通知でチェックする決算発表予定日の範囲 (今日から何日先まで)
+earnings_lookahead_days: 7
